@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="royal-crimson">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noël &amp; New Year QR Greeting Studio — Selamat Natal &amp; Tahun Baru</title>
+  <meta name="description" content="Buat dan bagikan kartu ucapan Natal & Tahun Baru interaktif dengan QR Code artistik, animasi salju, kembang api, dan musik." />
+  <meta name="theme-color" content="#3a0814" />
+
+  <!-- Preconnect & Elegant Festive Typography with Safe Fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="mode-studio">
+  <!-- Fullscreen Interactive Atmospheric Canvas (Snowfall, Embers, Fireworks, Confetti) -->
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- Swaying Twinkling Christmas Fairy Lights Garland -->
+  <div id="fairyLights" class="fairy-lights" aria-hidden="true"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================
+       STUDIO MODE: QR GREETING DESIGNER & GENERATOR
+       ========================================================= -->
+  <div id="studioView" class="studio-shell">
+    <!-- Top Navigation Bar -->
+    <header class="studio-header glass-panel">
+      <div class="brand-group">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <path d="M18 3L21.2 12.2L30.8 12.6L23.2 18.6L25.8 28L18 22.6L10.2 28L12.8 18.6L5.2 12.6L14.8 12.2L18 3Z" stroke="currentColor" stroke-width="1.8" fill="currentColor" fill-opacity="0.18"/>
+            <circle cx="18" cy="18" r="3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Noël &amp; New Year QR Studio</h1>
+          <p class="brand-subtitle">Kartu Ucapan Natal &amp; Tahun Baru Interaktif</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mini-countdown" id="headerCountdown" title="Hitung Mundur Natal & Tahun Baru">
+          <span class="countdown-dot"></span>
+          <span id="headerCountdownText">Menghitung hari...</span>
+        </div>
+
+        <button type="button" id="studioAudioToggle" class="btn btn-ghost btn-icon-text" title="Putar / Hentikan Musik Natal">
+          <span class="icon-music" aria-hidden="true">♪</span>
+          <span id="studioAudioLabel">Musik: Off</span>
+        </button>
+
+        <button type="button" id="previewScanBtn" class="btn btn-gold">
+          <span aria-hidden="true">✨</span>
+          <span>Simulasi Scan QR</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Studio Workspace -->
+    <main class="studio-grid">
+      <!-- LEFT: CUSTOMIZER CONTROLS -->
+      <section class="studio-controls glass-panel" aria-label="Pengaturan Kartu Ucapan dan QR">
+        <!-- Tabs -->
+        <nav class="tab-bar" role="tablist" aria-label="Kategori Pengaturan">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="content">
+            <span>✍️</span> Ucapan
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="atmosphere">
+            <span>🎄</span> Tema &amp; Musik
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="qrcode">
+            <span>📱</span> Desain QR
+          </button>
+        </nav>
+
+        <!-- TAB 1: CONTENT & WISHES -->
+        <div class="tab-panel active" id="tab-content" role="tabpanel">
+          <div class="field-group">
+            <label class="field-label">Template Ucapan Cepat</label>
+            <div class="preset-chips" id="presetChips">
+              <button type="button" class="chip active" data-preset="family">Keluarga Hangat</button>
+              <button type="button" class="chip" data-preset="professional">Profesional &amp; Klien</button>
+              <button type="button" class="chip" data-preset="friends">Sahabat Seru</button>
+              <button type="button" class="chip" data-preset="blessing">Doa &amp; Damai</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="inputTo" class="field-label">Untuk (Penerima)</label>
+              <input type="text" id="inputTo" class="input-control" maxlength="45" placeholder="Misal: Keluarga Besar Wijaya" />
+            </div>
+            <div class="field-group">
+              <label for="inputFrom" class="field-label">Dari (Pengirim)</label>
+              <input type="text" id="inputFrom" class="input-control" maxlength="45" placeholder="Misal: Tim Kreatif &amp; Keluarga" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group flex-2">
+              <label for="inputHeadline" class="field-label">Judul Utama</label>
+              <input type="text" id="inputHeadline" class="input-control" maxlength="60" placeholder="Selamat Hari Natal &amp; Tahun Baru" />
+            </div>
+            <div class="field-group flex-1">
+              <label for="inputYear" class="field-label">Label Tahun</label>
+              <input type="text" id="inputYear" class="input-control" maxlength="16" placeholder="2026 — 2027" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="label-between">
+              <label for="inputMessage" class="field-label">Isi Pesan Ucapan</label>
+              <span class="char-counter" id="msgCharCount">0 / 320</span>
+            </div>
+            <textarea id="inputMessage" class="input-control textarea-control" rows="4" maxlength="320" placeholder="Tulis pesan Natal dan Tahun Baru yang hangat..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">3 Ornamen Harapan Interaktif (Muncul saat kartu dibuka)</label>
+            <div class="wishes-stack">
+              <div class="wish-input-row">
+                <span class="wish-badge" aria-hidden="true">🎄</span>
+                <input type="text" id="inputWish1" class="input-control" maxlength="70" placeholder="Harapan 1 (Kesehatan &amp; Damai)" />
+              </div>
+              <div class="wish-input-row">
+                <span class="wish-badge" aria-hidden="true">⭐</span>
+                <input type="text" id="inputWish2" class="input-control" maxlength="70" placeholder="Harapan 2 (Kesuksesan &amp; Rezeki)" />
+              </div>
+              <div class="wish-input-row">
+                <span class="wish-badge" aria-hidden="true">🎆</span>
+                <input type="text" id="inputWish3" class="input-control" maxlength="70" placeholder="Harapan 3 (Kebahagiaan Bersama)" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: THEME, EFFECTS & MUSIC -->
+        <div class="tab-panel" id="tab-atmosphere" role="tabpanel">
+          <div class="field-group">
+            <label class="field-label">Tema Visual Kartu &amp; Latar</label>
+            <div class="theme-grid" id="themeSelector">
+              <button type="button" class="theme-card active" data-theme="royal-crimson">
+                <span class="theme-swatch swatch-crimson"></span>
+                <span class="theme-meta">
+                  <strong>Royal Crimson</strong>
+                  <small>Merah Beludru &amp; Emas</small>
+                </span>
+              </button>
+              <button type="button" class="theme-card" data-theme="winter-aurora">
+                <span class="theme-swatch swatch-aurora"></span>
+                <span class="theme-meta">
+                  <strong>Winter Aurora</strong>
+                  <small>Biru Malam &amp; Kristal Es</small>
+                </span>
+              </button>
+              <button type="button" class="theme-card" data-theme="midnight-gala">
+                <span class="theme-swatch swatch-gala"></span>
+                <span class="theme-meta">
+                  <strong>New Year Gala</strong>
+                  <small>Obsidian &amp; Champagne</small>
+                </span>
+              </button>
+              <button type="button" class="theme-card" data-theme="nordic-pine">
+                <span class="theme-swatch swatch-pine"></span>
+                <span class="theme-meta">
+                  <strong>Nordic Pine</strong>
+                  <small>Hijau Cemara &amp; Gading</small>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="selectMusic" class="field-label">Melodi Kotak Musik (Web Audio Otomatis)</label>
+            <div class="music-row">
+              <select id="selectMusic" class="input-control">
+                <option value="we-wish">We Wish You a Merry Christmas</option>
+                <option value="jingle-bells">Jingle Bells (Ceria)</option>
+                <option value="silent-night">Silent Night / Malam Kudus (Khidmat)</option>
+                <option value="auld-lang-syne">Auld Lang Syne (Tahun Baru)</option>
+                <option value="none">Tanpa Musik</option>
+              </select>
+              <button type="button" id="testMusicBtn" class="btn btn-secondary">Dengar</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Efek Visual &amp; Interaksi</label>
+            <div class="toggle-grid">
+              <label class="toggle-item">
+                <input type="checkbox" id="toggleSnow" checked />
+                <span class="toggle-box"></span>
+                <span>❄️ Salju Turun 3D</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="toggleFireworks" checked />
+                <span class="toggle-box"></span>
+                <span>🎆 Kembang Api Interaktif</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="toggleLights" checked />
+                <span class="toggle-box"></span>
+                <span>💡 Lampu Hias Natal</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="toggleEnvelope" checked />
+                <span class="toggle-box"></span>
+                <span>✉️ Amplop Segel Lilin</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: QR CODE DESIGN & ENCODING -->
+        <div class="tab-panel" id="tab-qrcode" role="tabpanel">
+          <div class="field-group">
+            <label class="field-label">Mode Data QR Code</label>
+            <div class="segmented-control" id="qrModeSelector">
+              <button type="button" class="seg-btn active" data-qrmode="url">🌐 Link Kartu Interaktif</button>
+              <button type="button" class="seg-btn" data-qrmode="text">📝 Teks Offline Langsung</button>
+            </div>
+            <p class="field-hint" id="qrModeHint">
+              Saat di-scan, kamera HP langsung membuka animasi kartu Natal &amp; Tahun Baru ini (membutuhkan halaman di-host online / LAN).
+            </p>
+          </div>
+
+          <div class="field-group" id="baseUrlGroup">
+            <div class="label-between">
+              <label for="inputBaseUrl" class="field-label">URL Hosting Halaman Kartu</label>
+              <button type="button" id="resetBaseUrlBtn" class="link-btn">Gunakan URL Saat Ini</button>
+            </div>
+            <input type="url" id="inputBaseUrl" class="input-control" placeholder="https://namamu.github.io/qr-greeting/" />
+            <div id="localFileNotice" class="inline-alert" hidden>
+              <strong>Info File Lokal:</strong> Anda membuka dari file lokal (<code>file://</code>). Untuk QR Link yang bisa di-scan dari HP lain, unggah folder ini ke Netlify Drop / GitHub Pages lalu tempel URL-nya di sini, atau pilih <strong>Teks Offline Langsung</strong>.
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="selectQrShape" class="field-label">Bentuk Modul QR</label>
+              <select id="selectQrShape" class="input-control">
+                <option value="rounded">Bulat Elegan</option>
+                <option value="dots">Titik Kristal</option>
+                <option value="diamond">Berlian / Bintang</option>
+                <option value="square">Klasik Tajam</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="selectQrEye" class="field-label">Bentuk Sudut QR</label>
+              <select id="selectQrEye" class="input-control">
+                <option value="rounded">Sudut Halus</option>
+                <option value="circle">Lingkaran</option>
+                <option value="square">Persegi Klasik</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="selectQrPalette" class="field-label">Warna QR Code</label>
+              <select id="selectQrPalette" class="input-control">
+                <option value="theme">Sesuai Tema Kartu</option>
+                <option value="crimson-gold">Merah Marun &amp; Emas</option>
+                <option value="midnight-sapphire">Biru Malam &amp; Cyan</option>
+                <option value="pine-emerald">Hijau Zamrud &amp; Emas</option>
+                <option value="classic-ink">Hitam Kontras Tinggi</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="selectQrEmblem" class="field-label">Ikon Tengah QR</label>
+              <select id="selectQrEmblem" class="input-control">
+                <option value="tree">Pohon Natal</option>
+                <option value="snowflake">Keping Salju</option>
+                <option value="star">Bintang Emas</option>
+                <option value="gift">Kotak Kado</option>
+                <option value="firework">Kembang Api</option>
+                <option value="none">Tanpa Ikon (Polos)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="qr-tech-meta" id="qrTechMeta">
+            <span>Versi QR: —</span>
+            <span>Koreksi Error: —</span>
+            <span>Ukuran Data: —</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: LIVE PRINTABLE QR CARD PREVIEW & EXPORTS -->
+      <section class="studio-preview" aria-label="Pratinjau Kartu QR">
+        <div class="card-stage-wrapper">
+          <div id="qrGreetingCard" class="printable-qr-card">
+            <div class="card-foil-border"></div>
+            <div class="card-corner tl"></div>
+            <div class="card-corner tr"></div>
+            <div class="card-corner bl"></div>
+            <div class="card-corner br"></div>
+
+            <div class="qr-card-header">
+              <span class="qr-card-eyebrow">SEASON'S GREETINGS • <span id="cardYearBadge">2026 — 2027</span></span>
+              <h2 class="qr-card-headline" id="cardHeadline">Selamat Hari Natal &amp; Tahun Baru</h2>
+              <p class="qr-card-to">Untuk: <strong id="cardToText">Keluarga &amp; Sahabat Tercinta</strong></p>
+            </div>
+
+            <div class="qr-medallion">
+              <div class="qr-canvas-frame">
+                <canvas id="qrCanvas" width="560" height="560" aria-label="QR Code Ucapan Natal dan Tahun Baru"></canvas>
+              </div>
+              <div class="qr-scan-badge">
+                <span aria-hidden="true">📷</span>
+                <span>Scan untuk Kejutan Interaktif</span>
+              </div>
+            </div>
+
+            <p class="qr-card-snippet" id="cardSnippet"></p>
+
+            <div class="qr-card-footer">
+              <div class="divider-ornament" aria-hidden="true">✦ ❄ ✦</div>
+              <p class="qr-card-from">Dengan hangat, <strong id="cardFromText">Nama Anda</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export & Share Action Dock -->
+        <div class="export-dock glass-panel">
+          <div class="export-primary-row">
+            <button type="button" id="downloadPosterBtn" class="btn btn-gold">
+              <span>🖼️</span> Unduh Kartu + QR (PNG HD)
+            </button>
+            <button type="button" id="downloadQrPngBtn" class="btn btn-secondary">
+              <span>⬇️</span> QR PNG
+            </button>
+            <button type="button" id="downloadQrSvgBtn" class="btn btn-secondary">
+              <span>📐</span> QR SVG
+            </button>
+          </div>
+          <div class="export-secondary-row">
+            <button type="button" id="copyLinkBtn" class="btn btn-ghost">
+              <span>🔗</span> Salin Link Kartu
+            </button>
+            <button type="button" id="shareWaBtn" class="btn btn-ghost">
+              <span>💬</span> Bagikan WhatsApp
+            </button>
+            <button type="button" id="printCardBtn" class="btn btn-ghost">
+              <span>🖨️</span> Cetak Kartu
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       RECIPIENT EXPERIENCE MODE: INTERACTIVE GREETING REVEAL
+       ========================================================= -->
+  <div id="greetingView" class="greeting-shell" hidden>
+    <!-- Top Floating Controls in Greeting Mode -->
+    <header class="greeting-topbar">
+      <div class="music-pill glass-pill" id="musicPill">
+        <button type="button" id="greetingPlayBtn" class="pill-play-btn" aria-label="Putar atau jeda musik">▶</button>
+        <div class="eq-bars" id="eqBars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <span class="music-track-name" id="musicTrackLabel">We Wish You a Merry Christmas</span>
+      </div>
+
+      <div class="greeting-top-actions">
+        <div class="theme-pills" id="greetingThemeSwitch" aria-label="Ganti suasana tema">
+          <button type="button" class="dot-theme swatch-crimson active" data-theme="royal-crimson" title="Royal Crimson"></button>
+          <button type="button" class="dot-theme swatch-aurora" data-theme="winter-aurora" title="Winter Aurora"></button>
+          <button type="button" class="dot-theme swatch-gala" data-theme="midnight-gala" title="New Year Gala"></button>
+          <button type="button" class="dot-theme swatch-pine" data-theme="nordic-pine" title="Nordic Pine"></button>
+        </div>
+
+        <button type="button" id="launchFireworksBtn" class="btn btn-gold btn-sm">
+          <span>🎆</span> Kembang Api
+        </button>
+        <button type="button" id="backToStudioBtn" class="btn btn-ghost btn-sm">
+          <span>✏️</span> Buat Kartu
+        </button>
+      </div>
+    </header>
+
+    <!-- STAGE 1: LUXURY WAX-SEALED ENVELOPE -->
+    <section id="envelopeStage" class="envelope-stage">
+      <div class="envelope-wrapper" id="envelopeBox">
+        <div class="envelope-glow"></div>
+        <div class="envelope-card-back"></div>
+        <div class="envelope-letter-peek">
+          <span>Selamat Natal &amp; Tahun Baru</span>
+        </div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-body">
+          <div class="envelope-ribbon-v"></div>
+          <div class="envelope-ribbon-h"></div>
+          <button type="button" id="openEnvelopeBtn" class="wax-seal-btn" aria-label="Buka Amplop Ucapan">
+            <span class="wax-seal-ring"></span>
+            <span class="wax-seal-icon">❄</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="envelope-prompt">
+        <p class="prompt-eyebrow">Ada Pesan Spesial Natal &amp; Tahun Baru Untuk</p>
+        <h2 class="prompt-recipient" id="envRecipientName">Keluarga &amp; Sahabat</h2>
+        <p class="prompt-sender">Dari: <span id="envSenderName">Sahabatmu</span></p>
+        <button type="button" id="openCardCta" class="btn btn-gold btn-lg pulse-glow">
+          <span>✨</span> Buka Kartu Ucapan
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2: REVEALED INTERACTIVE GREETING SHOWCASE -->
+    <main id="revealedStage" class="revealed-stage" hidden>
+      <!-- 3D Interactive Greeting Card -->
+      <article id="interactiveCard" class="interactive-card glass-card">
+        <div class="card-foil-shimmer"></div>
+
+        <!-- Animated Holiday Crest SVG -->
+        <div class="holiday-crest" aria-hidden="true">
+          <svg viewBox="0 0 120 72" fill="none">
+            <path d="M12 46C34 46 44 26 60 12C76 26 86 46 108 46" stroke="url(#goldGrad)" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+            <path d="M60 6L64.5 18.2L77.5 18.8L67.3 26.8L70.8 39.2L60 32L49.2 39.2L52.7 26.8L42.5 18.8L55.5 18.2L60 6Z" fill="url(#goldGrad)" stroke="#fff4cc" stroke-width="1"/>
+            <circle cx="30" cy="34" r="3" fill="#ffd97d"/>
+            <circle cx="90" cy="34" r="3" fill="#ffd97d"/>
+            <circle cx="20" cy="43" r="2" fill="#ffd97d" opacity="0.7"/>
+            <circle cx="100" cy="43" r="2" fill="#ffd97d" opacity="0.7"/>
+            <defs>
+              <linearGradient id="goldGrad" x1="12" y1="6" x2="108" y2="46" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f7d57c"/>
+                <stop offset="0.5" stop-color="#fff0b8"/>
+                <stop offset="1" stop-color="#d49b38"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <div class="greeting-year-pill" id="greetingYearBadge">2026 — 2027</div>
+        <h1 class="greeting-headline" id="greetingHeadline">Selamat Hari Natal &amp; Tahun Baru</h1>
+
+        <p class="greeting-recipient">
+          Teruntuk, <span id="greetingToName">Keluarga &amp; Sahabat</span>
+        </p>
+
+        <div class="greeting-divider" aria-hidden="true">
+          <span></span><i>❄</i><span></span>
+        </div>
+
+        <p class="greeting-message" id="greetingMessage"></p>
+
+        <div class="greeting-signature">
+          <span>Dengan penuh kasih &amp; doa terbaik,</span>
+          <strong id="greetingFromName">Nama Anda</strong>
+        </div>
+
+        <!-- Interactive Holiday Ornaments (Click to Reveal Wishes) -->
+        <section class="ornament-wishes" aria-label="Ornamen Harapan Tahun Baru">
+          <p class="ornament-title">✨ Ketuk Ornamen Natal untuk Membuka Harapan</p>
+          <div class="ornament-grid" id="ornamentGrid">
+            <button type="button" class="ornament-bauble" data-index="0">
+              <span class="bauble-cap"></span>
+              <span class="bauble-sphere bauble-red">🎄</span>
+              <span class="bauble-label">Harapan 1</span>
+            </button>
+            <button type="button" class="ornament-bauble" data-index="1">
+              <span class="bauble-cap"></span>
+              <span class="bauble-sphere bauble-gold">⭐</span>
+              <span class="bauble-label">Harapan 2</span>
+            </button>
+            <button type="button" class="ornament-bauble" data-index="2">
+              <span class="bauble-cap"></span>
+              <span class="bauble-sphere bauble-emerald">🎆</span>
+              <span class="bauble-label">Harapan 3</span>
+            </button>
+          </div>
+          <div class="wish-reveal-box" id="wishRevealBox">
+            Ketuk salah satu ornamen di atas atau klik tombol kejutan di bawah!
+          </div>
+          <button type="button" id="fortuneBtn" class="btn btn-secondary btn-sm">
+            <span>🎁</span> Acak Pesan Keberuntungan 2027
+          </button>
+        </section>
+      </article>
+
+      <!-- Live Christmas & New Year Dual Countdown -->
+      <section class="countdown-section" aria-label="Hitung Mundur Natal dan Tahun Baru">
+        <div class="countdown-card glass-panel" id="christmasCountdownCard">
+          <div class="cd-header">
+            <span>🎄</span>
+            <h3>Menuju Hari Natal (25 Des)</h3>
+          </div>
+          <div class="cd-timer" id="xmasTimer">
+            <div class="cd-unit"><strong data-part="days">00</strong><span>Hari</span></div>
+            <div class="cd-unit"><strong data-part="hours">00</strong><span>Jam</span></div>
+            <div class="cd-unit"><strong data-part="mins">00</strong><span>Menit</span></div>
+            <div class="cd-unit"><strong data-part="secs">00</strong><span>Detik</span></div>
+          </div>
+        </div>
+
+        <div class="countdown-card glass-panel" id="newYearCountdownCard">
+          <div class="cd-header">
+            <span>🎆</span>
+            <h3>Menuju Tahun Baru (1 Jan)</h3>
+          </div>
+          <div class="cd-timer" id="nyTimer">
+            <div class="cd-unit"><strong data-part="days">00</strong><span>Hari</span></div>
+            <div class="cd-unit"><strong data-part="hours">00</strong><span>Jam</span></div>
+            <div class="cd-unit"><strong data-part="mins">00</strong><span>Menit</span></div>
+            <div class="cd-unit"><strong data-part="secs">00</strong><span>Detik</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Interactive Hint & Keepsake Actions -->
+      <div class="greeting-footer-actions">
+        <p class="sky-hint">💡 Tip: Ketuk atau klik area langit di sekitar kartu untuk meluncurkan kembang api!</p>
+        <div class="footer-btn-row">
+          <button type="button" id="saveKeepsakeBtn" class="btn btn-gold">
+            <span>🖼️</span> Simpan Kartu Kenangan (PNG)
+          </button>
+          <button type="button" id="replayEnvelopeBtn" class="btn btn-ghost">
+            <span>✉️</span> Putar Ulang Animasi
+          </button>
+          <button type="button" id="createOwnBtn" class="btn btn-secondary">
+            <span>✨</span> Buat Kartu QR Sendiri
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts (Order matters: QR Engine -> Audio -> Canvas FX -> App Controller) -->
+  <script src="qr-engine.js"></script>
+  <script src="audio-engine.js"></script>
+  <script src="effects.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
